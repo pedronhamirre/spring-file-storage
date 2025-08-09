@@ -15,14 +15,13 @@ public class KeepAliveTask {
     @Value("${app.service.url}")
     private String serviceUrl;
 
-    @Scheduled(cron = "0 0/2 * * * ?")
+    @Scheduled(cron = "0 0/14 * * * ?")
     public void keepServiceAlive() {
         System.out.println("Keep-alive task executada a cada 14 minutos em: " + LocalDateTime.now());
 
         try {
             RestTemplate restTemplate = new RestTemplate();
-            String response = restTemplate.getForObject(serviceUrl, String.class);
-            System.out.println("Requisição para " + serviceUrl + " enviada com sucesso. Resposta: " + response);
+            restTemplate.getForObject(serviceUrl, String.class);
         } catch (Exception e) {
             System.err.println("Erro ao enviar requisição para " + serviceUrl + ": " + e.getMessage());
         }
