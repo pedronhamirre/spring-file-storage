@@ -113,7 +113,7 @@ Faz download do arquivo.
 
 ## Observações
 
-* Tamanho máximo do arquivo: 20MB
+* Tamanho máximo do arquivo: 15MB
 * Arquivos são salvos localmente na pasta configurada em `file.upload-dir`.
 
 ---
