@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @Component
 public class KeepAliveTask {
 
-    @Scheduled(cron = "0 0/14 * * * ?")
+    @Scheduled(cron = "0 0/2 * * * ?")
     public void keepServiceAlive() {
         System.out.println("Keep-alive task executada a cada 14 minutos em: " + LocalDateTime.now());
         String url = ServletUriComponentsBuilder.fromCurrentContextPath().toUriString();
