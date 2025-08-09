@@ -14,7 +14,7 @@ public class KeepAliveTask {
     public void keepServiceAlive() {
         System.out.println("Keep-alive task executada a cada 14 minutos em: " + LocalDateTime.now());
         String url = ServletUriComponentsBuilder.fromCurrentContextPath().toUriString();
-
+        System.out.println("URL de keep-alive: " + url);
         try {
             RestTemplate restTemplate = new RestTemplate();
             String response = restTemplate.getForObject(url, String.class);
