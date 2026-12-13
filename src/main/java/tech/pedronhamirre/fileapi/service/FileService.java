@@ -40,6 +40,9 @@ public class FileService {
     /** Extensions are used in the stored file name, so only short alphanumeric ones are accepted. */
     private static final Pattern VALID_EXTENSION = Pattern.compile("[a-z0-9]{1,20}");
 
+    /** Size of the text columns in the database (VARCHAR(255) counts characters, i.e. code points). */
+    private static final int MAX_TEXT_LENGTH = 255;
+
     private final FileRepository fileRepository;
     private final Path storageDir;
 
@@ -59,6 +62,7 @@ public class FileService {
         }
         String originalName = cleanOriginalName(file.getOriginalFilename());
         String extension = extractExtension(originalName);
+        String contentType = contentTypeOrDefault(file.getContentType());
         String storedName = UUID.randomUUID() + "." + extension;
         Path target = storageDir.resolve(storedName);
 
@@ -68,8 +72,7 @@ public class FileService {
             throw new FileStorageException("Erro ao salvar o arquivo", e);
         }
 
-        FileEntity entity = new FileEntity(
-                originalName, storedName, file.getSize(), contentTypeOrDefault(file.getContentType()), extension);
+        FileEntity entity = new FileEntity(originalName, storedName, file.getSize(), contentType, extension);
         try {
             entity = fileRepository.save(entity);
         } catch (RuntimeException e) {
@@ -116,6 +119,9 @@ public class FileService {
         if (fileName == null || fileName.isBlank()) {
             throw new InvalidFileException("O nome do arquivo é obrigatório");
         }
+        if (exceedsMaxLength(fileName)) {
+            throw new InvalidFileException("O nome do arquivo pode ter no máximo " + MAX_TEXT_LENGTH + " caracteres");
+        }
         return fileName;
     }
 
@@ -128,7 +134,17 @@ public class FileService {
     }
 
     private static String contentTypeOrDefault(@Nullable String contentType) {
-        return contentType == null || contentType.isBlank() ? MediaType.APPLICATION_OCTET_STREAM_VALUE : contentType;
+        if (contentType == null || contentType.isBlank()) {
+            return MediaType.APPLICATION_OCTET_STREAM_VALUE;
+        }
+        if (exceedsMaxLength(contentType)) {
+            throw new InvalidFileException("Tipo de conteúdo inválido");
+        }
+        return contentType;
+    }
+
+    private static boolean exceedsMaxLength(String value) {
+        return value.codePointCount(0, value.length()) > MAX_TEXT_LENGTH;
     }
 
     private static void deleteQuietly(Path path) {

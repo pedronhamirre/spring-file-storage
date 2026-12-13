@@ -72,6 +72,33 @@ class FileServiceTest {
     }
 
     @Test
+    void acceptsNamesUpToTheColumnSize() {
+        when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        String name = "é".repeat(251) + ".txt"; // 255 characters, more than 255 bytes in UTF-8
+
+        assertThat(service.upload(file(name, "text/plain")).getOriginalName()).isEqualTo(name);
+    }
+
+    @Test
+    void rejectsNamesLongerThanTheColumnSize() {
+        String name = "a".repeat(252) + ".txt"; // 256 characters
+
+        assertThatThrownBy(() -> service.upload(file(name, "text/plain")))
+                .isInstanceOf(InvalidFileException.class);
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void rejectsTooLongContentTypeBeforeWritingToDisk() {
+        String contentType = "text/" + "x".repeat(251); // 256 characters
+
+        assertThatThrownBy(() -> service.upload(file("a.txt", contentType)))
+                .isInstanceOf(InvalidFileException.class);
+        assertThat(uploadDir).isEmptyDirectory();
+        verifyNoInteractions(repository);
+    }
+
+    @Test
     void removesFileFromDiskWhenMetadataCannotBeSaved() {
         when(repository.save(any(FileEntity.class))).thenThrow(new IllegalStateException("database down"));
 

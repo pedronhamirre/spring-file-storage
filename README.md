@@ -172,6 +172,7 @@ Todos os erros usam `application/problem+json`:
 | Situação                                        | Status |
 |-------------------------------------------------|--------|
 | Arquivo vazio, sem nome ou sem extensão válida  | `400`  |
+| Nome ou tipo de conteúdo com mais de 255 caracteres | `400` |
 | Campo `file` ausente, id inválido, `sort` inválido | `400` |
 | Versão da API não suportada (ex.: `/api/v2`)    | `400`  |
 | Arquivo não encontrado                          | `404`  |
@@ -190,7 +191,8 @@ de ambiente:
 | `SPRING_DATASOURCE_USERNAME` | `postgres`                                 | Usuário do banco                   |
 | `SPRING_DATASOURCE_PASSWORD` | `postgres`                                 | Senha do banco                     |
 | `FILE_UPLOAD_DIR`            | `uploads` (no Docker: `/data/uploads`)     | Diretório onde os arquivos ficam   |
-| `MAX_FILE_SIZE`              | `25MB`                                     | Tamanho máximo por upload          |
+| `MAX_FILE_SIZE`              | `25MB`                                     | Tamanho máximo por arquivo         |
+| `MAX_REQUEST_SIZE`           | `26MB`                                     | Tamanho máximo do pedido multipart (um pouco acima do arquivo) |
 | `LOGGING_STRUCTURED_FORMAT_CONSOLE` | — (no `docker-compose`: `ecs`)      | Logs em JSON (`ecs`, `logstash`, `gelf`) |
 
 O schema do banco é criado e versionado pelo **Flyway** (`src/main/resources/db/migration`); o Hibernate só o valida
@@ -204,8 +206,11 @@ O schema do banco é criado e versionado pelo **Flyway** (`src/main/resources/db
 
 - `FileServiceTest` — testes unitários do serviço (disco real em diretório temporário, repositório *mockado*).
 - `FileResponseTest` — formatação do tamanho legível.
+- `FileStoragePropertiesTest` — valor padrão do diretório de upload.
 - `FileApiIntegrationTests` — testes ponta a ponta pela camada HTTP com **PostgreSQL real via Testcontainers**
   (precisa do Docker).
+- `UploadLimitsIntegrationTests` — limites de upload (tamanho máximo, nomes longos) contra o **servidor Tomcat real**,
+  com `RestTestClient` (Spring 7). O MockMvc não passa pelo Tomcat, por isso não apanharia estes limites.
 
 ### Null-safety
 
