@@ -1,6 +1,5 @@
 # File Storage Service
 
-[![CI](https://github.com/PedroNhamirre/spring-file-storage/actions/workflows/ci.yml/badge.svg)](https://github.com/PedroNhamirre/spring-file-storage/actions/workflows/ci.yml)
 ![Java 25](https://img.shields.io/badge/Java-25%20LTS-orange)
 ![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F)
 
@@ -37,7 +36,6 @@ Microserviço REST para **upload, listagem, download e remoção de arquivos**, 
 | Documentação    | springdoc-openapi (Swagger UI)                                   |
 | Testes          | JUnit 6, Mockito, AssertJ, MockMvcTester, Testcontainers         |
 | Build / runtime | Maven Wrapper, Docker (multi-stage, usuário não-root)            |
-| CI              | GitHub Actions                                                   |
 
 ## Arquitetura
 
@@ -209,8 +207,6 @@ O schema do banco é criado e versionado pelo **Flyway** (`src/main/resources/db
 - `FileApiIntegrationTests` — testes ponta a ponta pela camada HTTP com **PostgreSQL real via Testcontainers**
   (precisa do Docker).
 
-O GitHub Actions roda os testes e o build da imagem Docker a cada push e pull request.
-
 ### Null-safety
 
 Como o próprio Spring Framework 7, o código usa as anotações [JSpecify](https://jspecify.dev): cada pacote é
@@ -250,4 +246,4 @@ Por ser um projeto de estudo, ficou de fora de propósito:
 - **Dezembro de 2026** — atualizado para Java 25 e Spring Boot 4.2; transformado em microserviço REST puro
   (UI e código específico do Render removidos); adicionados versionamento nativo de API, JSpecify + NullAway,
   virtual threads, UUID v7, Flyway, Problem Details, paginação, remoção, Actuator, OpenAPI, logs estruturados,
-  testes com Testcontainers, Docker multi-stage e CI. Lombok removido (records e código explícito).
+  testes com Testcontainers e Docker multi-stage. Lombok removido (records e código explícito).
