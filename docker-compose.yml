@@ -1,9 +1,24 @@
-version: '3.8'
-
+# Full stack:     docker compose up --build
+# Database only:  docker compose up -d db   (then run the app with ./mvnw spring-boot:run)
 services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/filedb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      # JSON logs (Elastic Common Schema), ready for log collectors such as Loki or ELK.
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
-    image: postgres
-    container_name: fileapi-postgres
+    image: postgres:18-alpine
     environment:
       POSTGRES_DB: filedb
       POSTGRES_USER: postgres
@@ -11,7 +26,13 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d filedb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
 volumes:
   pgdata:
+  uploads:
