@@ -47,12 +47,11 @@
 *.log
 
 # ============================
-# Exclude local config files (optional)
-/ ============================
-# application.properties pode conter dados sensíveis (ex: credenciais),
-# então é comum criar um application.properties.example e ignorar o real.
+# Local config overrides (never commit real credentials)
+# ============================
 /application.properties
 /application.yml
+.env
 
 # ============================
 # Include specific targets in source folders (exceptions)
